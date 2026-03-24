@@ -5,15 +5,15 @@ import 'pages/scanner_page.dart';
 import 'pages/alerts_page.dart';
 import 'pages/learn_page.dart';
 
-void main() => runApp(const ScamShieldApp());
+void main() => runApp(const EduGuardApp());
 
-class ScamShieldApp extends StatelessWidget {
-  const ScamShieldApp({super.key});
+class EduGuardApp extends StatelessWidget {
+  const EduGuardApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Edu Shield',
+      title: 'EduGuard',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: const MainShell(),
@@ -41,7 +41,13 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border(top: BorderSide(color: AppColors.border)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
+            ),
+          ],
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
@@ -49,7 +55,7 @@ class _MainShellState extends State<MainShell> {
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
           elevation: 0,
-          selectedItemColor: AppColors.black,
+          selectedItemColor: AppColors.shield,
           unselectedItemColor: AppColors.grey,
           selectedFontSize: 10,
           unselectedFontSize: 10,
@@ -60,9 +66,9 @@ class _MainShellState extends State<MainShell> {
               label: 'Home',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.search),
-              activeIcon: Icon(Icons.search),
-              label: 'Scanner',
+              icon: Icon(Icons.shield_outlined),
+              activeIcon: Icon(Icons.shield),
+              label: 'Scan',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.notifications_outlined),

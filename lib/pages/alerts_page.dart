@@ -9,49 +9,80 @@ class AlertsPage extends StatelessWidget {
     final alerts = [
       _Alert(
         'Fake ASEAN Scholarship Portal',
-        'Mimics official ASEAN foundation site. Collects banking info.',
+        'Mimics official ASEAN Foundation site. Collects banking info under the guise of processing scholarship fees.',
         'high',
         'Telegram',
         '10m ago',
+        94,
+        12,
       ),
       _Alert(
         '"Online Tutor" Task Scam',
-        'Requires \$200 upfront deposit for fake tutoring jobs.',
+        'Requires \$200 upfront deposit for fake tutoring job listings targeting poly students.',
         'med',
         'WhatsApp',
         '1h ago',
+        67,
+        8,
       ),
       _Alert(
         'Fake University Login Page',
-        'Phishing page stealing student portal credentials.',
+        'Phishing page stealing student portal credentials. URL mimics real .edu.sg domain.',
         'high',
         'Email',
         '3h ago',
+        91,
+        23,
       ),
       _Alert(
-        'Fake Course Discounts',
-        'Ads redirecting to payment harvesting sites.',
+        '"AI Certificate" Diploma Mill',
+        'Recycled free content behind paywall. Not accredited by any institution.',
+        'high',
+        'Telegram',
+        '5h ago',
+        89,
+        31,
+      ),
+      _Alert(
+        'Suspicious Course Discount Ad',
+        'Instagram ad redirecting to unfamiliar payment page with no refund policy.',
         'low',
         'Instagram',
-        '5h ago',
+        '8h ago',
+        42,
+        3,
       ),
     ];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 10),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
       children: [
-        Text(
-          'ALERTS',
-          style: TextStyle(
-            fontSize: 11,
-            color: AppColors.grey,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 1,
-          ),
+        Row(
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: AppColors.dangerBg,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(Icons.notifications, size: 16, color: AppColors.danger),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'ALERTS',
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.grey,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 1,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Text(
-          'Recent scams',
+          'Threat feed',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w300,
@@ -59,17 +90,64 @@ class AlertsPage extends StatelessWidget {
             fontFamily: 'Georgia',
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
-          'Threats reported near you',
+          'Community-reported scams targeting ASEAN youth',
           style: TextStyle(fontSize: 13, color: AppColors.grey),
         ),
-        const SizedBox(height: 24),
-        ...alerts.asMap().entries.map(
-          (e) => _AlertTile(
-            alert: e.value,
-            showDivider: e.key < alerts.length - 1,
+        const SizedBox(height: 16),
+
+        // Community stats bar
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.accentLight,
+            borderRadius: BorderRadius.circular(12),
           ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _MiniStat('247', 'Reports today'),
+              Container(width: 1, height: 24, color: AppColors.accent.withOpacity(0.2)),
+              _MiniStat('1,842', 'Total patterns'),
+              Container(width: 1, height: 24, color: AppColors.accent.withOpacity(0.2)),
+              _MiniStat('4', 'Countries'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        ...alerts.map(
+          (alert) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _AlertCard(alert: alert),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  final String value, label;
+  const _MiniStat(this.value, this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: AppColors.accent,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: TextStyle(fontSize: 10, color: AppColors.accent.withOpacity(0.7)),
         ),
       ],
     );
@@ -78,30 +156,43 @@ class AlertsPage extends StatelessWidget {
 
 class _Alert {
   final String title, desc, severity, platform, time;
-  _Alert(this.title, this.desc, this.severity, this.platform, this.time);
+  final int confidence, reports;
+  _Alert(this.title, this.desc, this.severity, this.platform, this.time,
+      this.confidence, this.reports);
 }
 
-class _AlertTile extends StatelessWidget {
+class _AlertCard extends StatelessWidget {
   final _Alert alert;
-  final bool showDivider;
 
-  const _AlertTile({required this.alert, required this.showDivider});
+  const _AlertCard({required this.alert});
 
   @override
   Widget build(BuildContext context) {
     final isHigh = alert.severity == 'high';
-    final severityLabel = isHigh
+    final isMed = alert.severity == 'med';
+    
+    final Color riskColor = isHigh
+        ? AppColors.danger
+        : isMed
+            ? AppColors.warning
+            : AppColors.grey;
+    final Color riskBg = isHigh
+        ? AppColors.dangerBg
+        : isMed
+            ? AppColors.warningBg
+            : AppColors.lightGrey;
+    final String riskLabel = isHigh
         ? 'High risk'
-        : alert.severity == 'med'
-        ? 'Medium'
-        : 'Low';
+        : isMed
+            ? 'Medium'
+            : 'Low';
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        border: showDivider
-            ? Border(bottom: BorderSide(color: AppColors.border))
-            : null,
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,14 +200,44 @@ class _AlertTile extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: riskBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  isHigh ? Icons.dangerous_outlined : Icons.warning_amber_rounded,
+                  size: 16,
+                  color: riskColor,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  alert.title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.black,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      alert.title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      alert.desc,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.grey,
+                        height: 1.5,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
               Text(
@@ -125,24 +246,28 @@ class _AlertTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            alert.desc,
-            style: TextStyle(fontSize: 12, color: AppColors.grey, height: 1.5),
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
             children: [
-              _Chip(
-                label: severityLabel,
-                color: isHigh ? AppColors.dangerText : AppColors.grey,
-                bg: isHigh ? AppColors.dangerBg : AppColors.lightGrey,
-              ),
-              const SizedBox(width: 8),
+              _Chip(label: riskLabel, color: riskColor, bg: riskBg),
+              const SizedBox(width: 6),
               _Chip(
                 label: alert.platform,
                 color: AppColors.grey,
                 bg: AppColors.lightGrey,
+              ),
+              const SizedBox(width: 6),
+              _Chip(
+                label: '${alert.confidence}%',
+                color: AppColors.accent,
+                bg: AppColors.accentLight,
+              ),
+              const Spacer(),
+              Icon(Icons.people_outline, size: 12, color: AppColors.grey),
+              const SizedBox(width: 4),
+              Text(
+                '${alert.reports} reports',
+                style: TextStyle(fontSize: 10, color: AppColors.grey),
               ),
             ],
           ),
@@ -161,17 +286,16 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.2)),
       ),
       child: Text(
         label,
         style: TextStyle(
           fontSize: 10,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
           color: color,
         ),
       ),
